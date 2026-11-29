@@ -10,7 +10,6 @@ import {
 import { ResponseStatusChip, StatusChip, UrgencyChip } from "@/components/badges";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAdmin } from "@/lib/auth";
-import { ADMIN_ACCOUNT } from "@/lib/demo";
 import { categoryMeta, roleLabel } from "@/lib/constants";
 import { getAdminOverview, type AdminTab } from "@/lib/data";
 import {
@@ -185,14 +184,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                   Yönetici sayısı
                 </p>
                 <p className="mt-1 text-sm font-bold text-ink">{stats.admins}</p>
-              </div>
-              <div className="rounded-xl border border-black/10 bg-cream/60 p-3">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-ink-soft">
-                  Varsayılan giriş
-                </p>
-                <p className="mt-1 font-mono text-[0.78rem] font-bold text-ink">
-                  {ADMIN_ACCOUNT.phone} / {ADMIN_ACCOUNT.password}
-                </p>
               </div>
             </div>
             <p className="mt-3 text-[0.74rem] leading-relaxed text-ink-soft">

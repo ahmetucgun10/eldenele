@@ -101,21 +101,6 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   redirect(redirectTo);
 }
 
-export async function quickLoginAction(fd: FormData): Promise<void> {
-  const phone = normalizePhone(text(fd, "phone"));
-  const password = text(fd, "password");
-  const redirectTo = safeRedirectTarget(fd.get("redirect"));
-
-  const rows = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
-  const user = rows[0];
-  if (!user || !verifyPassword(password, user.passwordHash)) {
-    redirect("/giris?hata=demo");
-  }
-
-  await createSession(user.id);
-  redirect(redirectTo);
-}
-
 export async function logoutAction(): Promise<void> {
   await destroySession();
   redirect("/");

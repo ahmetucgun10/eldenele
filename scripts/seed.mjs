@@ -2,7 +2,12 @@ import "dotenv/config";
 import { randomBytes, scryptSync } from "node:crypto";
 import { Pool } from "pg";
 
-const DEMO_PASSWORD = "komsu123";
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!DEMO_PASSWORD || !ADMIN_PASSWORD) {
+  console.error("DEMO_PASSWORD ve ADMIN_PASSWORD ortam değişkenleri gerekli.");
+  process.exit(1);
+}
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 function hashPassword(password) {
@@ -427,7 +432,7 @@ async function main() {
       [
         "Komşudan Yönetim",
         "05000000000",
-        hashPassword("admin1234"),
+        hashPassword(ADMIN_PASSWORD),
         "Platform yöneticisi. Üye, ilan ve yanıtları denetler.",
       ],
     );
@@ -442,8 +447,6 @@ async function main() {
         (select count(*) from messages) as messages
     `);
     console.log("Seed tamamlandı:", counts.rows[0]);
-    console.log(`Demo şifre: ${DEMO_PASSWORD}`);
-    console.log("Yönetici: 0500 000 00 00 / admin1234");
   } catch (error) {
     await client.query("rollback");
     throw error;

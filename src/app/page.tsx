@@ -334,10 +334,10 @@ export default async function HomePage() {
           <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl bg-mint/70 p-5 sm:flex-row sm:items-center">
             <div>
               <p className="font-display text-lg font-bold text-forest">
-                Merak mı ediyorsun? Demo hesapla dene.
+                Mahallende dayanışmaya katıl.
               </p>
               <p className="mt-1 text-sm text-ink-soft">
-                İhtiyaç sahibi ve yardımsever demo hesaplarıyla platformu hemen keşfet.
+                İhtiyaç sahibi ya da yardımsever olarak ücretsiz hesap aç, ilk ilanını dakikalar içinde ver.
               </p>
             </div>
             <div className="flex gap-2">
