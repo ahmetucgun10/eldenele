@@ -233,6 +233,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
               listing={row.listing}
               ownerName={row.ownerName}
               responseCount={row.responseCount}
+              coverUrl={row.coverUrl}
+              mediaCount={row.mediaCount}
             />
           ))}
         </div>

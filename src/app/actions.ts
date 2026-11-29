@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { listings, messages, responses, users } from "@/db/schema";
+import { del } from "@vercel/blob";
+import { listingMedia, listings, messages, responses, users } from "@/db/schema";
 import {
   createSession,
   destroySession,
@@ -18,6 +19,7 @@ import { CATEGORY_MAP } from "@/lib/constants";
 import { isValidPhone, normalizePhone } from "@/lib/format";
 import { isProvince } from "@/lib/provinces";
 import { isDistrict } from "@/lib/districts";
+import { parseMediaField } from "@/lib/media";
 
 export type FormState = { error?: string };
 
@@ -30,6 +32,15 @@ const RESPONSE_STATUS = new Set(["bekliyor", "kabul", "tamamlandi", "iptal"]);
 function text(fd: FormData, key: string): string {
   const value = fd.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+async function deleteBlobs(urls: string[]): Promise<void> {
+  if (!urls.length) return;
+  try {
+    await del(urls);
+  } catch (error) {
+    console.error("Blob silinemedi", error);
+  }
 }
 
 function backPath(fd: FormData, fallback: string): string {
@@ -126,6 +137,7 @@ export async function createListingAction(_prev: FormState, fd: FormData): Promi
   if (!district) return { error: "Lütfen ilçe seçin." };
   if (!isDistrict(city, district)) return { error: "Seçtiğiniz ilçe seçilen ile ait değil." };
   if (neighborhood.length > 120) return { error: "Mahalle adı çok uzun." };
+  const media = parseMediaField(fd.getAll("media"), user.id);
 
   const inserted = await db
     .insert(listings)
@@ -144,6 +156,18 @@ export async function createListingAction(_prev: FormState, fd: FormData): Promi
 
   const id = inserted[0]?.id;
   if (!id) return { error: "İlan oluşturulamadı, lütfen tekrar deneyin." };
+
+  if (media.length) {
+    await db.insert(listingMedia).values(
+      media.map((item, position) => ({
+        listingId: id,
+        kind: item.kind,
+        url: item.url,
+        pathname: item.pathname,
+        position,
+      })),
+    );
+  }
 
   revalidatePath("/ilanlar");
   revalidatePath("/panel");
@@ -273,7 +297,12 @@ export async function adminDeleteListingAction(fd: FormData): Promise<void> {
   await requireAdmin();
   const listingId = Number(text(fd, "listingId"));
   if (Number.isFinite(listingId)) {
+    const files = await db
+      .select({ url: listingMedia.url })
+      .from(listingMedia)
+      .where(eq(listingMedia.listingId, listingId));
     await db.delete(listings).where(eq(listings.id, listingId));
+    await deleteBlobs(files.map((file) => file.url));
   }
   revalidatePath("/admin");
   revalidatePath("/ilanlar");
@@ -295,7 +324,13 @@ export async function adminDeleteUserAction(fd: FormData): Promise<void> {
   const admin = await requireAdmin();
   const userId = Number(text(fd, "userId"));
   if (Number.isFinite(userId) && userId !== admin.id) {
+    const files = await db
+      .select({ url: listingMedia.url })
+      .from(listingMedia)
+      .innerJoin(listings, eq(listingMedia.listingId, listings.id))
+      .where(eq(listings.userId, userId));
     await db.delete(users).where(eq(users.id, userId));
+    await deleteBlobs(files.map((file) => file.url));
   }
   revalidatePath("/admin");
   redirect("/admin?sekme=kullanicilar");

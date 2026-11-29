@@ -8,6 +8,7 @@ import {
 import { CategoryChip, ResponseStatusChip, StatusChip, TypeChip, UrgencyChip } from "@/components/badges";
 import { CategoryVisual } from "@/components/category-visual";
 import { CopyPhoneButton } from "@/components/copy-phone-button";
+import { ListingGallery } from "@/components/listing-gallery";
 import { SubmitButton } from "@/components/submit-button";
 import { getCurrentUser } from "@/lib/auth";
 import { categoryMeta, roleLabel } from "@/lib/constants";
@@ -41,7 +42,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const detail = await getListingDetail(listingId, user?.id);
   if (!detail) notFound();
 
-  const { listing, owner, responses: listingResponses, myResponse, isOwner } = detail;
+  const { listing, owner, responses: listingResponses, myResponse, isOwner, media } = detail;
   const meta = categoryMeta(listing.category);
   const contactUnlocked = isOwner || Boolean(myResponse);
   const path = `/ilanlar/${listing.id}`;
@@ -84,7 +85,14 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <div className="space-y-5">
           <article className="card overflow-hidden">
-            <CategoryVisual slug={listing.category} className="h-40 md:h-48" />
+            {media.length > 0 ? (
+              <ListingGallery
+                title={listing.title}
+                items={media.map((item) => ({ id: item.id, kind: item.kind, url: item.url }))}
+              />
+            ) : (
+              <CategoryVisual slug={listing.category} className="h-40 md:h-48" />
+            )}
             <div className="p-5 md:p-7">
               <div className="flex flex-wrap items-center gap-1.5">
                 <TypeChip type={listing.type} />

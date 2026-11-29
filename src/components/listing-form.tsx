@@ -4,14 +4,17 @@ import { useActionState, useState } from "react";
 import { createListingAction, type FormState } from "@/app/actions";
 import { CATEGORIES, URGENCIES } from "@/lib/constants";
 import { LocationPicker } from "@/components/location-picker";
+import { MediaUploader } from "@/components/media-uploader";
 
 const initial: FormState = {};
 
 export function ListingForm({
+  userId,
   defaultCity = "İstanbul",
   defaultDistrict = "",
   defaultNeighborhood = "",
 }: {
+  userId: number;
   defaultCity?: string;
   defaultDistrict?: string;
   defaultNeighborhood?: string;
@@ -20,6 +23,7 @@ export function ListingForm({
   const [category, setCategory] = useState("market");
   const [type, setType] = useState("ihtiyac");
   const [urgency, setUrgency] = useState("normal");
+  const [uploading, setUploading] = useState(false);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -127,6 +131,8 @@ export function ListingForm({
         </p>
       </div>
 
+      <MediaUploader userId={userId} onBusyChange={setUploading} />
+
       <fieldset>
         <legend className="field-label">Aciliyet</legend>
         <div className="flex flex-wrap gap-2">
@@ -165,8 +171,8 @@ export function ListingForm({
         paylaşmamaya özen göster.
       </div>
 
-      <button type="submit" className="btn btn-primary w-full" disabled={pending}>
-        {pending ? "İlan yayınlanıyor..." : "İlanı yayınla"}
+      <button type="submit" className="btn btn-primary w-full" disabled={pending || uploading}>
+        {pending ? "İlan yayınlanıyor..." : uploading ? "Dosyalar yükleniyor..." : "İlanı yayınla"}
       </button>
     </form>
   );

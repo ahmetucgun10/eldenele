@@ -299,6 +299,8 @@ export default async function HomePage() {
                 listing={row.listing}
                 ownerName={row.ownerName}
                 responseCount={row.responseCount}
+                coverUrl={row.coverUrl}
+                mediaCount={row.mediaCount}
               />
             ))}
           </div>

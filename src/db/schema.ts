@@ -127,7 +127,26 @@ export const messages = pgTable(
   (table) => [index("messages_response_idx").on(table.responseId)],
 );
 
+export const mediaKindEnum = pgEnum("media_kind", ["image", "video"]);
+
+export const listingMedia = pgTable(
+  "listing_media",
+  {
+    id: serial("id").primaryKey(),
+    listingId: integer("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    kind: mediaKindEnum("kind").notNull(),
+    url: text("url").notNull(),
+    pathname: text("pathname").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("listing_media_listing_idx").on(table.listingId, table.position)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Listing = typeof listings.$inferSelect;
 export type Response = typeof responses.$inferSelect;
 export type Message = typeof messages.$inferSelect;
+export type ListingMedia = typeof listingMedia.$inferSelect;

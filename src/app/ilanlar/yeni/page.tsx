@@ -41,6 +41,7 @@ export default async function NewListingPage() {
           </p>
           <div className="mt-6">
             <ListingForm
+              userId={user.id}
               defaultCity={user.city}
               defaultDistrict={user.district}
               defaultNeighborhood={user.neighborhood}

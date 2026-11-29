@@ -9,17 +9,38 @@ export function ListingCard({
   listing,
   ownerName,
   responseCount,
+  coverUrl,
+  mediaCount = 0,
 }: {
   listing: Listing;
   ownerName: string;
   responseCount: number;
+  coverUrl?: string | null;
+  mediaCount?: number;
 }) {
   const meta = categoryMeta(listing.category);
 
   return (
     <article className="card group flex flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-[0_26px_50px_-32px_rgba(17,64,49,0.65)]">
       <Link href={`/ilanlar/${listing.id}`} className="flex flex-1 flex-col">
-        <CategoryVisual slug={listing.category} />
+        {coverUrl ? (
+          <div className="relative h-28 overflow-hidden bg-cream-deep">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverUrl}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            {mediaCount > 1 && (
+              <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[0.62rem] font-bold text-white">
+                📷 {mediaCount}
+              </span>
+            )}
+          </div>
+        ) : (
+          <CategoryVisual slug={listing.category} />
+        )}
         <div className="flex flex-1 flex-col p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`chip ${meta.chip}`}>

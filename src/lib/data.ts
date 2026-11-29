@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ilike, ne, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { listings, messages, responses, users } from "@/db/schema";
+import { listingMedia, listings, messages, responses, users } from "@/db/schema";
 
 export type BrowseFilters = {
   q?: string;
@@ -14,6 +14,8 @@ export type BrowseFilters = {
 };
 
 const responseCountSql = sql<number>`(select count(*)::int from responses r where r.listing_id = listings.id)`;
+const coverUrlSql = sql<string | null>`(select m.url from listing_media m where m.listing_id = listings.id and m.kind = 'image' order by m.position asc, m.id asc limit 1)`;
+const mediaCountSql = sql<number>`(select count(*)::int from listing_media m where m.listing_id = listings.id)`;
 
 export async function getBrowseListings(filters: BrowseFilters) {
   const conditions: SQL[] = [eq(listings.status, "acik")];
@@ -49,6 +51,8 @@ export async function getBrowseListings(filters: BrowseFilters) {
       ownerName: users.name,
       ownerNeighborhood: users.neighborhood,
       responseCount: responseCountSql,
+      coverUrl: coverUrlSql,
+      mediaCount: mediaCountSql,
     })
     .from(listings)
     .innerJoin(users, eq(listings.userId, users.id))
@@ -66,6 +70,8 @@ export async function getHomeData() {
         listing: listings,
         ownerName: users.name,
         responseCount: responseCountSql,
+        coverUrl: coverUrlSql,
+        mediaCount: mediaCountSql,
       })
       .from(listings)
       .innerJoin(users, eq(listings.userId, users.id))
@@ -99,7 +105,7 @@ export async function getListingDetail(id: number, viewerId?: number) {
   const row = rows[0];
   if (!row) return null;
 
-  const [listingResponses, myResponse, others] = await Promise.all([
+  const [listingResponses, myResponse, others, media] = await Promise.all([
     db
       .select({ response: responses, responder: users })
       .from(responses)
@@ -121,11 +127,17 @@ export async function getListingDetail(id: number, viewerId?: number) {
       .from(listings)
       .innerJoin(users, eq(listings.userId, users.id))
       .where(and(eq(listings.status, "acik"), ne(listings.id, id))),
+    db
+      .select()
+      .from(listingMedia)
+      .where(eq(listingMedia.listingId, id))
+      .orderBy(asc(listingMedia.position), asc(listingMedia.id)),
   ]);
 
   return {
     ...row,
     responses: listingResponses,
+    media,
     myResponse: myResponse[0] ?? null,
     isOwner: viewerId === row.listing.userId,
     openNearby: others[0]?.count ?? 0,
