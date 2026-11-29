@@ -8,41 +8,31 @@ export type DistrictEntry = { name: string; neighborhoods: string[] };
 const cache = new Map<string, DistrictEntry[]>();
 
 export function useDistricts(city: string) {
-  const [districts, setDistricts] = useState<DistrictEntry[]>([]);
-  const [loading, setLoading] = useState(false);
+  const url = provinceFileUrl(city);
+  const [loaded, setLoaded] = useState<{ url: string; data: DistrictEntry[] } | null>(null);
 
   useEffect(() => {
-    const url = provinceFileUrl(city);
-    if (!url) {
-      setDistricts([]);
-      return;
-    }
-    const cached = cache.get(url);
-    if (cached) {
-      setDistricts(cached);
-      setLoading(false);
-      return;
-    }
+    if (!url || cache.has(url)) return;
     let cancelled = false;
-    setLoading(true);
     fetch(url)
       .then((response) => (response.ok ? response.json() : []))
       .then((data: DistrictEntry[]) => {
         cache.set(url, data);
-        if (!cancelled) setDistricts(data);
+        if (!cancelled) setLoaded({ url, data });
       })
       .catch(() => {
-        if (!cancelled) setDistricts([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoaded({ url, data: [] });
       });
     return () => {
       cancelled = true;
     };
-  }, [city]);
+  }, [url]);
 
-  return { districts, loading };
+  if (!url) return { districts: [] as DistrictEntry[], loading: false };
+  const cached = cache.get(url);
+  if (cached) return { districts: cached, loading: false };
+  if (loaded?.url === url) return { districts: loaded.data, loading: false };
+  return { districts: [] as DistrictEntry[], loading: true };
 }
 
 export function LocationPicker({
